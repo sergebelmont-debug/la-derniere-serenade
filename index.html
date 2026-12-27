@@ -23,12 +23,59 @@
     <meta name="twitter:card" content="summary_large_image" />
     <!-- Les chansons ne se lisent qu'en adresse sécurisée -->
     <script>if (location.protocol === 'http:' && location.hostname === 'sergebelmont.com') location.replace(location.href.replace('http:', 'https:'));</script>
-    <script type="module" crossorigin src="./assets/index-aHIKu8m8.js"></script>
-    <link rel="stylesheet" crossorigin href="./assets/index-BaBGN9VG.css">
+    <script type="module" crossorigin src="./assets/index-DizEllES.js"></script>
+    <link rel="stylesheet" crossorigin href="./assets/index-Bs3Spv3H.css">
   </head>
   <body>
     <canvas id="monde" aria-hidden="true"></canvas>
-    <div id="attente" style="background-image:url(./images/affiche-p.webp)"></div>
+    <div id="attente" style="background-image:url(./images/affiche-p.webp)"><i></i><i></i><i></i></div>
     <div id="interface"></div>
+    <script>
+      // Surveille le démarrage. Écrit à l'ancienne exprès : il doit marcher même là où le jeu ne se charge pas.
+      (function () {
+        var T = {
+          fr: ['Le jeu n’a pas pu démarrer ici.', 'Ouvrez ce lien dans Safari ou Chrome, ou mettez votre téléphone à jour.', 'Touchez « ••• », puis ouvrez la page dans Safari ou Chrome.', 'Réessayer'],
+          en: ['The game could not start here.', 'Open this link in Safari or Chrome, or update your phone.', 'Tap “•••”, then open the page in Safari or Chrome.', 'Try again'],
+          es: ['El juego no ha podido iniciarse aquí.', 'Abre este enlace en Safari o Chrome, o actualiza tu teléfono.', 'Toca «•••» y abre la página en Safari o Chrome.', 'Reintentar'],
+          pt: ['O jogo não conseguiu iniciar aqui.', 'Abra este link no Safari ou no Chrome, ou atualize o seu telefone.', 'Toque em “•••” e abra a página no Safari ou no Chrome.', 'Tentar de novo'],
+          it: ['Il gioco non è riuscito ad avviarsi qui.', 'Apri questo link in Safari o Chrome, oppure aggiorna il telefono.', 'Tocca «•••», poi apri la pagina in Safari o Chrome.', 'Riprova'],
+          de: ['Das Spiel konnte hier nicht starten.', 'Öffne diesen Link in Safari oder Chrome oder aktualisiere dein Handy.', 'Tippe auf „•••“ und öffne die Seite in Safari oder Chrome.', 'Erneut versuchen'],
+          nl: ['Het spel kon hier niet starten.', 'Open deze link in Safari of Chrome, of werk je telefoon bij.', 'Tik op “•••” en open de pagina in Safari of Chrome.', 'Opnieuw proberen'],
+          pl: ['Gra nie mogła się tu uruchomić.', 'Otwórz ten link w Safari lub Chrome albo zaktualizuj telefon.', 'Dotknij „•••”, a potem otwórz stronę w Safari lub Chrome.', 'Spróbuj ponownie'],
+          ro: ['Jocul nu a putut porni aici.', 'Deschide acest link în Safari sau Chrome ori actualizează telefonul.', 'Atinge „•••”, apoi deschide pagina în Safari sau Chrome.', 'Încearcă din nou'],
+          tr: ['Oyun burada başlatılamadı.', 'Bu bağlantıyı Safari veya Chrome’da açın ya da telefonunuzu güncelleyin.', '“•••” simgesine dokunun, ardından sayfayı Safari veya Chrome’da açın.', 'Tekrar dene'],
+          ru: ['Игра не смогла запуститься здесь.', 'Откройте эту ссылку в Safari или Chrome либо обновите телефон.', 'Нажмите «•••», затем откройте страницу в Safari или Chrome.', 'Попробовать снова'],
+          th: ['เกมเริ่มที่นี่ไม่ได้', 'เปิดลิงก์นี้ใน Safari หรือ Chrome หรืออัปเดตโทรศัพท์ของคุณ', 'แตะ “•••” แล้วเปิดหน้านี้ใน Safari หรือ Chrome', 'ลองอีกครั้ง']
+        };
+        var u = navigator.userAgent; var fini = false; var vu = null; var souci = '';
+        var dansAppli = /FBA[NV]|Messenger|Instagram|Line\//.test(u);
+        function langue() { var l = navigator.languages || [navigator.language || 'fr']; for (var i = 0; i < l.length; i++) { var c = String(l[i]).slice(0, 2).toLowerCase(); if (T[c]) return c; } return 'en'; }
+        function balise(nom, texte, classe) { var e = document.createElement(nom); e.textContent = texte; if (classe) e.className = classe; return e; }
+        function montrer(texte) {
+          if (fini || vu) return;
+          var c = langue(); var m = T[c]; vu = document.createElement('div'); vu.id = 'souci'; vu.lang = c; vu.setAttribute('role', 'alert');
+          var v = /(?:OS|Version|Android|Chrome)[ \/](\d+[._]\d+(?:[._]\d+)?)/.exec(u);
+          vu.appendChild(balise('b', m[0])); vu.appendChild(balise('p', texte || (dansAppli ? m[2] : m[1])));
+          var b = balise('button', m[3]); b.onclick = function () { location.reload(); }; vu.appendChild(b);
+          vu.appendChild(balise('small', (v ? v[0].replace(/_/g, '.') : '') + (dansAppli ? ' · app' : '') + (souci ? ' · ' + souci.slice(0, 90) : '')));
+          document.body.appendChild(vu);
+          var a = document.querySelector('#attente'); if (a) a.className = 'arret';
+        }
+        function noter(e) { souci = souci || String((e && (e.message || e.name)) || e || ''); }
+        window.demarrage = {
+          reussi: function () { fini = true; if (vu && vu.parentNode) vu.parentNode.removeChild(vu); },
+          echec: function (e, texte) { noter(e); montrer(texte); }
+        };
+        addEventListener('error', function (e) {
+          if (fini) return;
+          var s = e.target;
+          // Le jeu lui-même n'est pas arrivé, ou l'appareil ne comprend pas son code
+          if (s && s.tagName === 'SCRIPT') { souci = souci || 'script'; montrer(); } else if (/assets\//.test(e.filename || '')) { noter(e); montrer(); }
+        }, true);
+        addEventListener('unhandledrejection', function (e) { if (!fini) noter(e.reason); });
+        // Connexion très lente : on laisse largement le temps ; si le jeu finit par arriver, le message s'efface tout seul
+        setTimeout(function () { montrer(); }, 45000);
+      })();
+    </script>
   </body>
 </html>
